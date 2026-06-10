@@ -1,0 +1,6 @@
+{
+  "name": "Life Expense Tracker",
+  "description": "A warm, minimalist life bookkeeping and expense tracking application with secure user authentication, responsive dashboard, and budget analysis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

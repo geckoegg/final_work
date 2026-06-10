@@ -1,0 +1,53 @@
+{
+  "entities": {
+    "Transaction": {
+      "title": "Transaction",
+      "description": "An accounting transaction recording income or expense.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique transaction ID"
+        },
+        "userId": {
+          "type": "string",
+          "description": "UID of the user who owns this transaction"
+        },
+        "amount": {
+          "type": "number",
+          "description": "The monetary amount of the transaction"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["income", "expense"],
+          "description": "Whether this transaction is income or expense"
+        },
+        "category": {
+          "type": "string",
+          "description": "Category of the transaction"
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional memo or description"
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The date when the transaction occurred"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date",
+          "description": "Server registration timestamp"
+        }
+      },
+      "required": ["id", "userId", "amount", "type", "category", "date", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "User transaction records for the life expense tracker."
+    }
+  }
+}

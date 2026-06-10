@@ -1,0 +1,69 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable, hardened global security helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Comprehensive transaction schema validation
+    function isValidTransaction(data) {
+      return data.id is string
+        && data.id.size() <= 128
+        && data.userId is string
+        && data.userId.size() <= 128
+        && data.userId == request.auth.uid
+        && data.amount is number
+        && data.amount > 0
+        && (data.type == 'income' || data.type == 'expense')
+        && data.category is string
+        && data.category.size() <= 100
+        && data.description is string
+        && data.description.size() <= 400
+        && data.date is string
+        && data.date.size() <= 50;
+    }
+
+    // Target collection security rules
+    match /transactions/{transactionId} {
+      // Secure reads: can only query own items
+      allow get: if isSignedIn() && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+
+      // Secure writes: must match incoming UID and validated structure
+      allow create: if isSignedIn()
+        && isValidId(transactionId)
+        && transactionId == incoming().id
+        && isValidTransaction(incoming())
+        && incoming().createdAt == request.time;
+
+      allow update: if isSignedIn()
+        && isValidId(transactionId)
+        && transactionId == incoming().id
+        && isValidTransaction(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && !incoming().diff(existing()).affectedKeys().hasAny(['userId', 'createdAt', 'id']);
+
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+  }
+}
